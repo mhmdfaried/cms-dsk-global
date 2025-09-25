@@ -1,0 +1,191 @@
+<!-- views/marketing/userDownload.ejs -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %></title>
+
+  <!-- CSS & Icons -->
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <link id="pagestyle" href="../assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+</head>
+<body class="g-sidenav-show bg-gray-100">
+  <!-- Sidebar -->
+  <%- include('components/sidebar') %>
+  <!-- End Sidebar -->
+
+  <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg">
+    <!-- Navbar -->
+    <%- include('components/navbar') %>
+    <!-- End Navbar -->
+
+    <div class="container-fluid py-4">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <h6>User Download Table</h6>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            <table id="userDownloadTable" class="table align-items-center mb-0">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder">No</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Ebook Title</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Name</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Email</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Company</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Created At</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (userDownloads && userDownloads.length > 0) { %>
+                  <% userDownloads.forEach((ud, index) => { %>
+                    <tr>
+                      <td>          
+                        <p class="text-xs font-weight-bold mb-0">
+                        <%= index + 1 %>
+                      </p>
+                    </td>
+                      <td>
+                        <p class="text-xs font-weight-bold mb-0">
+                        <%= ud.ebook_title || '-' %>
+                        </p>
+                      </td>
+                      <td>
+                        <p class="text-xs font-weight-bold mb-0">
+                        <%= ud.name || '-' %>
+                        </p>
+                      </td>
+                      <td>
+                        <p class="text-xs font-weight-bold mb-0">
+                        <%= ud.email || '-' %>
+                        </p>
+                      </td>
+                      <td>
+                        <p class="text-xs font-weight-bold mb-0">
+                        <%= ud.company || '-' %>
+                        </p>
+                      </td>
+                      <td>
+                        <p class="text-xs font-weight-bold mb-0">
+                          <%= ud.created_at ? new Date(ud.created_at).toLocaleString() : '-' %>
+                        </p>
+                      </td>
+                      <td class="align-middle text-center">
+                        <!-- Delete, dengan SweetAlert2 -->
+                        <form 
+                          id="deleteForm_<%= ud.id %>"
+                          action="/marketing/user-download/<%= ud.id %>?_method=DELETE" 
+                          method="POST"
+                          style="display: inline-block;"
+                        >
+                          <button 
+                            type="submit" 
+                            class="btn btn-link text-danger text-xs"
+                            onclick="confirmDelete(event, '<%= ud.id %>')"
+                          >
+                            <i class="fas fa-trash"></i> Delete
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="7" class="text-center">
+                      No user downloads found.
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    
+    </div> <!-- container-fluid py-4 -->
+
+  </main>
+
+  <!-- JS Scripts -->
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.min.js"></script>
+  <script src="../assets/js/plugins/smooth-scrollbar.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = { damping: '0.5' }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+
+    // === KONFIRMASI DELETE (SweetAlert2) ===
+    function confirmDelete(event, recordId) {
+      event.preventDefault();
+      const form = document.getElementById(`deleteForm_${recordId}`);
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "Data ini akan dihapus secara permanen.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    }
+
+    // === PENCARIAN TABEL (opsional) ===
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('navbarSearchInput');
+      if (!searchInput) return;
+
+      const table = document.getElementById('userDownloadTable');
+      const tbody = table.getElementsByTagName('tbody')[0];
+      const rows = tbody.getElementsByTagName('tr');
+
+      searchInput.addEventListener('input', function() {
+        const filter = searchInput.value.toLowerCase();
+
+        for (let i = 0; i < rows.length; i++) {
+          const cells = rows[i].getElementsByTagName('td');
+          let match = false;
+
+          // Loop melalui semua sel dalam baris
+          for (let j = 0; j < cells.length - 1; j++) { 
+            const cellText = cells[j].textContent.toLowerCase();
+            if (cellText.includes(filter)) {
+              match = true;
+              break;
+            }
+          }
+
+          // Tampilkan atau sembunyikan baris
+          if (match || filter === "") {
+            rows[i].style.display = "";
+          } else {
+            rows[i].style.display = "none";
+          }
+        }
+      });
+    });
+  </script>
+
+  <script src="../assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+</html>

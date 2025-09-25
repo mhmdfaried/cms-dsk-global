@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+
+  <!-- CSS & Icons -->
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <link id="pagestyle" href="../assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <!-- Sidebar -->
+  <%- include('components/sidebar') %>
+  <!-- End Sidebar -->
+
+  <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg">
+
+    <!-- Navbar -->
+    <%- include('components/navbar') %>
+    <!-- End Navbar -->
+
+    <div class="container-fluid py-4">
+
+      <!-- Tombol Add Inhouse Training -->
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTrainingModal">
+          <i class="fa fa-plus me-1"></i> Add New Inhouse Training
+        </button>
+      </div>
+
+      <!-- Row utama untuk tabel -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card mb-4">
+            <div class="card-header pb-0">
+              <h6>Inhouse Training Table</h6>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+              <div class="table-responsive p-0">
+                <table id="inhousetrainingTable" class="table align-items-center mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">No</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Name</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Email</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Phone Number</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Company/Institution</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Number of Participants</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Request Date</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Topic Training</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Notes</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Created At</th>
+                      <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (trainings && trainings.length > 0) { %>
+                      <% trainings.forEach((training, index) => { %>
+                        <tr>
+                          <td>
+                            <div class="px-2 py-1"><%= index + 1 %></div>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= training.name %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= training.email %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= training.phoneNumber %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= training.companyName || '-' %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= training.numberParticipants %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= new Date(training.requestDate).toLocaleDateString('id-ID') %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= training.topicTraining %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= training.notes || '-' %>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                            <%= new Date(training.created_at).toLocaleString('id-ID') %>
+                          </td>
+                          <td class="align-middle text-center">
+                            <!-- WhatsApp Button -->
+                            <a 
+                              href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+                              target="_blank" 
+                              class="btn btn-link text-success text-xs me-2"
+                              title="WhatsApp"
+                            >
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            
+                            <!-- View Button -->
+                            <button 
+                                class="btn btn-link text-info text-xs me-2" 
+                                onclick="viewTraining('<%= training.id %>')"
+                                title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            
+                            <!-- Edit Button -->
+                            <button 
+                                class="btn btn-link text-warning text-xs me-2"
+                                onclick="editTraining('<%= training.id %>')"
+                                title="Edit">
+                                <i class="fas fa-pencil-alt"></i>
+                            </button>
+                            
+                            <!-- Delete (form) -->
+                            <form 
+                                id="deleteForm_<%= training.id %>"
+                                action="/director/inhousetraining/<%= training.id %>?_method=DELETE" 
+                                method="POST"
+                                style="display: inline-block;">
+                                <button 
+                                    type="submit" 
+                                    class="btn btn-link text-danger text-xs me-2"
+                                    onclick="confirmDelete(event, '<%= training.id %>')"
+                                    title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                          </td>
+                        </tr>
+                      <% }) %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="11" class="text-center">No inhouse trainings found.</td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End Row -->
+    </div> <!-- container-fluid py-4 -->
+  </main>
+  
+  <!-- Modal Add Inhouse Training -->
+  <div class="modal fade" id="addTrainingModal" tabindex="-1" aria-labelledby="addTrainingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form action="/director/inhousetraining" method="POST">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addTrainingModalLabel">Add New Inhouse Training</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            
+            <!-- Name -->
+            <div class="mb-3">
+              <label for="trainingName" class="form-label">Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="trainingName"
+                name="name"
+                required
+              />
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="trainingEmail" class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                id="trainingEmail"
+                name="email"
+                required
+              />
+            </div>
+
+            <!-- Phone Number -->
+            <div class="mb-3">
+              <label for="trainingPhoneNumber" class="form-label">Phone Number</label>
+              <input
+                type="text"
+                class="form-control"
+                id="trainingPhoneNumber"
+                name="phoneNumber"
+                required
+                placeholder="e.g., 6281234567890"
+              />
+            </div>
+
+            <!-- Company/Institution -->
+            <div class="mb-3">
+              <label for="trainingCompanyName" class="form-label">Company/Institution</label>
+              <input
+                type="text"
+                class="form-control"
+                id="trainingCompanyName"
+                name="companyName"
+              />
+            </div>
+
+            <!-- Number of Participants -->
+            <div class="mb-3">
+              <label for="trainingNumberParticipants" class="form-label">Number of Participants</label>
+              <input
+                type="number"
+                class="form-control"
+                id="trainingNumberParticipants"
+                name="numberParticipants"
+                required
+                min="1"
+              />
+            </div>
+
+            <!-- Request Date -->
+            <div class="mb-3">
+              <label for="trainingRequestDate" class="form-label">Request Date</label>
+              <input
+                type="date"
+                class="form-control"
+                id="trainingRequestDate"
+                name="requestDate"
+                required
+              />
+            </div>
+
+            <!-- Topic Training -->
+            <div class="mb-3">
+              <label for="trainingTopic" class="form-label">Topic Training</label>
+              <textarea
+                class="form-control"
+                id="trainingTopic"
+                name="topicTraining"
+                rows="3"
+                required
+              ></textarea>
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-3">
+              <label for="trainingNotes" class="form-label">Notes</label>
+              <textarea
+                class="form-control"
+                id="trainingNotes"
+                name="notes"
+                rows="3"
+              ></textarea>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Save Inhouse Training
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal Add Inhouse Training -->
+
+  <!-- MODAL VIEW INHOUSE TRAINING -->
+  <div class="modal fade" id="viewTrainingModal" tabindex="-1" aria-labelledby="viewTrainingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg"> 
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewTrainingModalLabel">View Inhouse Training</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h5>Name: <span id="viewTrainingName"></span></h5>
+          <p><strong>Email:</strong> <span id="viewTrainingEmail"></span></p>
+          <p><strong>Phone Number:</strong> <span id="viewTrainingPhoneNumber"></span></p>
+          <p><strong>Company/Institution:</strong> <span id="viewTrainingCompanyName"></span></p>
+          <p><strong>Number of Participants:</strong> <span id="viewTrainingNumberParticipants"></span></p>
+          <p><strong>Request Date:</strong> <span id="viewTrainingRequestDate"></span></p>
+          <p><strong>Topic Training:</strong> <span id="viewTrainingTopicTraining"></span></p>
+          <p><strong>Notes:</strong> <span id="viewTrainingNotes"></span></p>
+          <p><strong>Created At:</strong> <span id="viewTrainingCreatedAt"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL VIEW INHOUSE TRAINING -->
+
+  <!-- MODAL EDIT INHOUSE TRAINING -->
+  <div class="modal fade" id="editTrainingModal" tabindex="-1" aria-labelledby="editTrainingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form action="/director/inhousetraining/1?_method=PUT" method="POST" id="editTrainingForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editTrainingModalLabel">Edit Inhouse Training</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="_method" value="PUT" />
+
+            <!-- Name -->
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" name="name" id="editTrainingName" required />
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" name="email" id="editTrainingEmail" required />
+            </div>
+
+            <!-- Phone Number -->
+            <div class="mb-3">
+              <label class="form-label">Phone Number</label>
+              <input type="text" class="form-control" name="phoneNumber" id="editTrainingPhoneNumber" required />
+            </div>
+
+            <!-- Company/Institution -->
+            <div class="mb-3">
+              <label class="form-label">Company/Institution</label>
+              <input type="text" class="form-control" name="companyName" id="editTrainingCompanyName" />
+            </div>
+
+            <!-- Number of Participants -->
+            <div class="mb-3">
+              <label class="form-label">Number of Participants</label>
+              <input type="number" class="form-control" name="numberParticipants" id="editTrainingNumberParticipants" required min="1" />
+            </div>
+
+            <!-- Request Date -->
+            <div class="mb-3">
+              <label class="form-label">Request Date</label>
+              <input type="date" class="form-control" name="requestDate" id="editTrainingRequestDate" required />
+            </div>
+
+            <!-- Topic Training -->
+            <div class="mb-3">
+              <label class="form-label">Topic Training</label>
+              <textarea
+                class="form-control"
+                name="topicTraining"
+                id="editTrainingTopicTraining"
+                rows="3"
+                required
+              ></textarea>
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-3">
+              <label class="form-label">Notes</label>
+              <textarea
+                class="form-control"
+                name="notes"
+                id="editTrainingNotes"
+                rows="3"
+              ></textarea>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Update Inhouse Training
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL EDIT INHOUSE TRAINING -->
+
+  <!-- Core JS Files -->
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.min.js"></script>
+  <script src="../assets/js/plugins/smooth-scrollbar.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    // Fungsi untuk View
+    async function viewTraining(id) {
+      try {
+        const response = await fetch(`/director/inhousetraining/${id}`);
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || "Gagal memuat data training");
+        }
+  
+        // Format tanggal
+        const requestDate = new Date(data.requestDate).toLocaleDateString('id-ID');
+        const createdAt = new Date(data.created_at).toLocaleString('id-ID');
+  
+        // Isi data ke modal
+        document.getElementById('viewTrainingName').textContent = data.name;
+        document.getElementById('viewTrainingEmail').textContent = data.email;
+        document.getElementById('viewTrainingPhoneNumber').textContent = data.phoneNumber;
+        document.getElementById('viewTrainingCompanyName').textContent = data.companyName || '-';
+        document.getElementById('viewTrainingNumberParticipants').textContent = data.numberParticipants;
+        document.getElementById('viewTrainingRequestDate').textContent = requestDate;
+        document.getElementById('viewTrainingTopicTraining').textContent = data.topicTraining;
+        document.getElementById('viewTrainingNotes').textContent = data.notes || '-';
+        document.getElementById('viewTrainingCreatedAt').textContent = createdAt;
+  
+        // Tampilkan modal
+        new bootstrap.Modal(document.getElementById('viewTrainingModal')).show();
+  
+      } catch (err) {
+        console.error('Error:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: err.message,
+        });
+      }
+    }
+  
+    // Fungsi untuk Edit
+    async function editTraining(trainingId) {
+      try {
+        const response = await fetch(`/director/inhousetraining/${trainingId}`);
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || "Gagal memuat data untuk edit");
+        }
+  
+        // Format tanggal untuk input date
+        const requestDate = new Date(data.requestDate).toISOString().split('T')[0];
+  
+        // Isi form edit
+        document.getElementById('editTrainingName').value = data.name;
+        document.getElementById('editTrainingEmail').value = data.email;
+        document.getElementById('editTrainingPhoneNumber').value = data.phoneNumber;
+        document.getElementById('editTrainingCompanyName').value = data.companyName || '';
+        document.getElementById('editTrainingNumberParticipants').value = data.numberParticipants;
+        document.getElementById('editTrainingRequestDate').value = requestDate;
+        document.getElementById('editTrainingTopicTraining').value = data.topicTraining;
+        document.getElementById('editTrainingNotes').value = data.notes || '';
+  
+        // Update form action
+        const editForm = document.getElementById('editTrainingForm');
+        editForm.dataset.trainingId = trainingId;
+  
+        // Tampilkan modal
+        new bootstrap.Modal(document.getElementById('editTrainingModal')).show();
+  
+      } catch (err) {
+        console.error('Error:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: err.message,
+        });
+      }
+    }
+  
+    // Handle Submit Form Edit
+    document.getElementById('editTrainingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const trainingId = e.target.dataset.trainingId;
+      const formData = {
+        name: document.getElementById('editTrainingName').value,
+        email: document.getElementById('editTrainingEmail').value,
+        phoneNumber: document.getElementById('editTrainingPhoneNumber').value,
+        companyName: document.getElementById('editTrainingCompanyName').value,
+        numberParticipants: document.getElementById('editTrainingNumberParticipants').value,
+        requestDate: document.getElementById('editTrainingRequestDate').value,
+        topicTraining: document.getElementById('editTrainingTopicTraining').value,
+        notes: document.getElementById('editTrainingNotes').value
+      };
+  
+      try {
+        const response = await fetch(`/director/inhousetraining/${trainingId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        });
+  
+        const result = await response.json();
+  
+        if (!response.ok) {
+          throw new Error(result.error || "Gagal memperbarui data");
+        }
+  
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil!',
+          text: 'Data training berhasil diperbarui',
+          showConfirmButton: false,
+          timer: 1500
+        }).then(() => {
+          window.location.reload();
+        });
+  
+      } catch (err) {
+        console.error('Error:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal memperbarui',
+          text: err.message,
+        });
+      }
+    });
+  
+    // Fungsi Delete
+    async function deleteTraining(trainingId) {
+      try {
+        const response = await fetch(`/director/inhousetraining/${trainingId}`, {
+          method: 'DELETE'
+        });
+        
+        const result = await response.json();
+  
+        if (!response.ok) {
+          throw new Error(result.error || "Gagal menghapus data");
+        }
+  
+        Swal.fire({
+          icon: 'success',
+          title: 'Terhapus!',
+          text: 'Data training telah dihapus',
+          showConfirmButton: false,
+          timer: 1500
+        }).then(() => {
+          window.location.reload();
+        });
+  
+      } catch (err) {
+        console.error('Error:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal menghapus',
+          text: err.message,
+        });
+      }
+    }
+  
+    // Konfirmasi Delete
+    function confirmDelete(event, trainingId) {
+      event.preventDefault();
+      Swal.fire({
+        title: 'Apakah Anda yakin?',
+        text: "Data yang dihapus tidak dapat dikembalikan!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, hapus!'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          deleteTraining(trainingId);
+        }
+      });
+    }
+  
+    // Format Nomor WhatsApp
+    function formatPhoneNumber(phone) {
+      return phone.replace(/^0/, '62').replace(/\D/g, '');
+    }
+  
+    // Inisialisasi Pencarian
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('navbarSearchInput');
+      const table = document.getElementById('inhousetrainingTable');
+      const tbody = table.getElementsByTagName('tbody')[0];
+      const rows = tbody.getElementsByTagName('tr');
+  
+      searchInput.addEventListener('input', function() {
+        const filter = searchInput.value.toLowerCase();
+        Array.from(rows).forEach(row => {
+          const cells = row.getElementsByTagName('td');
+          const rowText = Array.from(cells)
+            .map(cell => cell.textContent.toLowerCase())
+            .join(' ');
+          row.style.display = rowText.includes(filter) ? '' : 'none';
+        });
+      });
+    });
+  
+    // Handle Submit Form Tambah Data
+    document.querySelector('#addTrainingModal form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+  
+      try {
+        const response = await fetch('/director/inhousetraining', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data)
+        });
+  
+        const result = await response.json();
+  
+        if (!response.ok) {
+          throw new Error(result.error || "Gagal menambahkan data");
+        }
+  
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil!',
+          text: 'Data training berhasil ditambahkan',
+          showConfirmButton: false,
+          timer: 1500
+        }).then(() => {
+          window.location.reload();
+        });
+  
+      } catch (err) {
+        console.error('Error:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal menambahkan',
+          text: err.message,
+        });
+      }
+    });
+  
+    // Inisialisasi Scrollbar
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = { damping: '0.5' }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+  </script>
+
+  <!-- Github buttons -->
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+  <script src="../assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+
+</html>

@@ -1,0 +1,28 @@
+<!-- views/downloadForm.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Download <%= ebook.title %></title>
+</head>
+<body>
+  <h1>Form Download E-book: <%= ebook.title %></h1>
+
+  <!-- Perhatikan action = /superadmin/download-ebook/<%= ebook.slug %> -->
+  <form action="/public/download-ebook/<%= ebook.slug %>" method="POST">
+    <div>
+      <label>Nama:</label>
+      <input type="text" name="name" required />
+    </div>
+    <div>
+      <label>Email:</label>
+      <input type="email" name="email" required />
+    </div>
+    <div>
+      <label>Perusahaan (Opsional):</label>
+      <input type="text" name="company" />
+    </div>
+    <button type="submit">Download Sekarang</button>
+  </form>
+</body>
+</html>

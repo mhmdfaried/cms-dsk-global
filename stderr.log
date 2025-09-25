@@ -1,0 +1,183 @@
+Error: Duplicate entry 'bukukedua' for key 'ebooks.slug'
+    at PromisePool.query (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/mysql2/lib/promise/pool.js:36:22)
+    at /DATA/dskgloba/cms.dsk-global.id/routes/superadmin.js:1566:14
+    at Layer.handle [as handle_request] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/router/layer.js:95:5)
+    at next (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/router/route.js:149:13)
+    at /DATA/dskgloba/cms.dsk-global.id/middleware/roleMiddleware.js:35:5
+    at Layer.handle [as handle_request] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/router/layer.js:95:5)
+    at next (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/router/layer.js:95:5)
+    at /DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/router/index.js:284:15 {
+  code: 'ER_DUP_ENTRY',
+  errno: 1062,
+  sql: '\n' +
+    '      INSERT INTO ebooks (title, slug, file_url)\n' +
+    "      VALUES ('SP2DK', 'bukukedua', 'https://drive.google.com/file/d/16XYYssQFOfcVJDUcMfF-7T0TssZDXQLm/view?usp=sharing')\n" +
+    '    ',
+  sqlState: '23000',
+  sqlMessage: "Duplicate entry 'bukukedua' for key 'ebooks.slug'"
+}
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs:80
+    78|                             <!-- WhatsApp Button -->
+    79|                             <a 
+ >> 80|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    81|                               target="_blank" 
+    82|                               class="btn btn-link text-success text-xs me-2"
+    83|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)
+Error: Only images are allowed (jpeg, jpg, png, gif)
+    at imageFilterProfile (/DATA/dskgloba/cms.dsk-global.id/routes/superadmin.js:1152:8)
+    at wrappedFileFilter (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/multer/index.js:44:7)
+    at Multipart.<anonymous> (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/multer/lib/make-middleware.js:107:7)
+    at Multipart.emit (node:events:518:28)
+    at HeaderParser.cb (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/busboy/lib/types/multipart.js:358:14)
+    at HeaderParser.push (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/busboy/lib/types/multipart.js:162:20)
+    at SBMH.ssCb [as _cb] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/busboy/lib/types/multipart.js:394:37)
+    at feed (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/streamsearch/lib/sbmh.js:219:14)
+    at SBMH.push (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/streamsearch/lib/sbmh.js:104:16)
+    at Multipart._write (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/busboy/lib/types/multipart.js:567:19)
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/marketing/inhousetraining.ejs:80
+    78|                             <!-- WhatsApp Button -->
+    79|                             <a 
+ >> 80|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    81|                               target="_blank" 
+    82|                               class="btn btn-link text-success text-xs me-2"
+    83|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/marketing/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/marketing/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/marketing/inhousetraining.ejs:80
+    78|                             <!-- WhatsApp Button -->
+    79|                             <a 
+ >> 80|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    81|                               target="_blank" 
+    82|                               class="btn btn-link text-success text-xs me-2"
+    83|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/marketing/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/marketing/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs:80
+    78|                             <!-- WhatsApp Button -->
+    79|                             <a 
+ >> 80|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    81|                               target="_blank" 
+    82|                               class="btn btn-link text-success text-xs me-2"
+    83|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs:80
+    78|                             <!-- WhatsApp Button -->
+    79|                             <a 
+ >> 80|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    81|                               target="_blank" 
+    82|                               class="btn btn-link text-success text-xs me-2"
+    83|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs:80
+    78|                             <!-- WhatsApp Button -->
+    79|                             <a 
+ >> 80|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    81|                               target="_blank" 
+    82|                               class="btn btn-link text-success text-xs me-2"
+    83|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs:109
+    107|                             <!-- WhatsApp Button -->
+    108|                             <a 
+ >> 109|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    110|                               target="_blank" 
+    111|                               class="btn btn-link text-success text-xs me-2"
+    112|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)
+ReferenceError: /DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs:109
+    107|                             <!-- WhatsApp Button -->
+    108|                             <a 
+ >> 109|                               href="https://wa.me/<%= convertPhoneNumber(training.phoneNumber) %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+    110|                               target="_blank" 
+    111|                               class="btn btn-link text-success text-xs me-2"
+    112|                               title="WhatsApp"
+
+convertPhoneNumber is not defined
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":57:7)
+    at Array.forEach (<anonymous>)
+    at eval ("/DATA/dskgloba/cms.dsk-global.id/views/superadmin/inhousetraining.ejs":24:18)
+    at inhousetraining (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:703:17)
+    at tryHandleCache (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:274:36)
+    at exports.renderFile [as engine] (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/ejs/lib/ejs.js:491:10)
+    at View.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/view.js:135:8)
+    at tryRender (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:657:10)
+    at Function.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/application.js:609:3)
+    at ServerResponse.render (/DATA/dskgloba/nodevenv/cms.dsk-global.id/20/lib/node_modules/express/lib/response.js:1049:7)

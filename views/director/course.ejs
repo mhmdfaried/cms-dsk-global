@@ -1,0 +1,558 @@
+<!-- director/course.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <title>
+    <%= title %>
+  </title>
+  <!-- Fonts and icons -->
+  <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <!-- CSS Files -->
+  <link id="pagestyle" href="../assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+  <!-- Quill Editor CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <%- include('components/sidebar') %>
+
+  <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg ">
+
+    <!-- Navbar -->
+    <%- include('components/navbar') %>
+    <!-- End Navbar -->
+
+    <div class="container-fluid py-4">
+      <!-- Tombol Add Course -->
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCourseModal">
+          <i class="fa fa-plus me-1"></i> Add New Course
+        </button>
+      </div>
+
+      <!-- Row utama untuk tabel -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card mb-4">
+            <div class="card-header pb-0">
+              <h6>Course Table</h6>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+              <div class="table-responsive p-0">
+                <table id="courseTable" class="table align-items-center mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">No</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Course Name</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Price</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Implementation Date</th>
+                      <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (courses && courses.length > 0) { %>
+                      <% courses.forEach((course, index) => { %>
+                        <tr>
+                          <td>
+                            <div class="px-2 py-1">
+                              <%= index + 1 %>
+                            </div>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= course.course_name %>
+                            </p>
+                          </td>
+                          <td class="align-middle text-center">
+                            <span class="text-secondary text-xs font-weight-bold">
+                              Rp <%= course.price ? course.price.toLocaleString('id-ID') : 0 %>
+                            </span>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= course.implementation_date %>
+                            </p>
+                          </td>
+                          <td class="align-middle text-center">
+                            <!-- View (ikon mata) -->
+                            <button 
+                              class="btn btn-link text-info text-xs me-2" 
+                              onclick="viewCourse('<%= course.id %>')"
+                              title="View">
+                              <i class="fas fa-eye"></i>
+                            </button>
+
+                            <!-- Edit (ikon pensil) -->
+                            <button 
+                              class="btn btn-link text-warning text-xs me-2"
+                              onclick="editCourse('<%= course.id %>')"
+                              title="Edit">
+                              <i class="fas fa-pencil-alt"></i>
+                            </button>
+
+                            <!-- Delete (ikon sampah) dengan konfirmasi SweetAlert -->
+                            <form 
+                              id="deleteForm_<%= course.id %>"
+                              action="/director/course/<%= course.id %>?_method=DELETE" 
+                              method="POST"
+                              style="display: inline-block;"
+                            >
+                              <button 
+                                type="submit" 
+                                class="btn btn-link text-danger text-xs me-2"
+                                onclick="confirmDelete(event, '<%= course.id %>')"
+                                title="Delete"
+                              >
+                                <i class="fas fa-trash"></i>
+                              </button>
+                            </form>
+                          </td>
+                        </tr>
+                      <% }) %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="4" class="text-center">No courses found.</td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End Row -->
+    </div> <!-- container-fluid py-4 -->
+  </main>
+  
+  <!-- Modal Add Course -->
+  <div class="modal fade" id="addCourseModal" tabindex="-1" aria-labelledby="addCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form action="/director/course" method="POST" enctype="multipart/form-data">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addCourseModalLabel">Add New Course</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            
+            <!-- Course Name -->
+            <div class="mb-3">
+              <label for="courseName" class="form-label">Course Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="courseName"
+                name="course_name"
+                required
+              />
+            </div>
+
+            <!-- Learning Topic -->
+            <div class="mb-3">
+              <label for="learningTopic" class="form-label">Learning Topic</label>
+              <input
+                type="text"
+                class="form-control"
+                id="learningTopic"
+                name="learning_topic"
+              />
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+              <label for="category" class="form-label">Category</label>
+              <input
+                type="text"
+                class="form-control"
+                id="category"
+                name="category"
+              />
+            </div>
+
+            <!-- Price -->
+            <div class="mb-3">
+              <label for="price" class="form-label">Price (Rupiah)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="price"
+                name="price"
+                placeholder="contoh: 1500000"
+                required
+              />
+            </div>
+
+            <!-- Implementation Date -->
+            <div class="mb-3">
+              <label for="implementationDate" class="form-label">Implementation Date</label>
+              <input
+                type="date"
+                class="form-control"
+                id="implementationDate"
+                name="implementation_date"
+                required
+              />
+            </div>
+
+            <!-- Course Image -->
+            <div class="mb-3">
+              <label for="courseImage" class="form-label">Course Image</label>
+              <input
+                type="file"
+                class="form-control"
+                id="courseImage"
+                name="course_image"
+                accept="image/*"
+              />
+            </div>
+
+            <!-- Course Content (Quill Editor + textarea hidden) -->
+            <div class="mb-3">
+              <label for="courseContent" class="form-label">Course Content</label>
+              <!-- Quill container -->
+              <div id="editorAdd" style="height: 200px;">
+                <p>Enter course content here...</p>
+              </div>
+              <!-- Hidden textarea agar data bisa terkirim ke server -->
+              <textarea 
+                name="course_content" 
+                id="courseContentHidden" 
+                style="display:none;"
+              ></textarea>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Save Course
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal Add Course -->
+
+  <!-- MODAL VIEW COURSE -->
+  <div class="modal fade" id="viewCourseModal" tabindex="-1" aria-labelledby="viewCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl"> 
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewCourseModalLabel">View Course</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h5>Course Name: <span id="viewCourseName"></span></h5>
+          <p><strong>Learning Topic:</strong> <span id="viewLearningTopic"></span></p>
+          <p><strong>Category:</strong> <span id="viewCategory"></span></p>
+          <p><strong>Price:</strong> Rp <span id="viewPrice"></span></p>
+          <p><strong>Implementation Date:</strong> <span id="viewImplementationDate"></span></p>
+          <p><strong>Course Image:</strong></p>
+          <img 
+            id="viewCourseImage" 
+            src="#" 
+            alt="Course Image" 
+            style="max-height: 200px; margin-bottom: 10px;"
+          />
+          <hr />
+          <div id="viewCourseContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL VIEW COURSE -->
+
+  <!-- MODAL EDIT COURSE -->
+  <div class="modal fade" id="editCourseModal" tabindex="-1" aria-labelledby="editCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form action="/director/course/1?_method=PUT" method="POST" enctype="multipart/form-data" id="editCourseForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editCourseModalLabel">Edit Course</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Course Name -->
+            <div class="mb-3">
+              <label class="form-label">Course Name</label>
+              <input type="text" class="form-control" name="course_name" id="editCourseName" required />
+            </div>
+
+            <!-- Learning Topic -->
+            <div class="mb-3">
+              <label class="form-label">Learning Topic</label>
+              <input type="text" class="form-control" name="learning_topic" id="editLearningTopic" />
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+              <label class="form-label">Category</label>
+              <input type="text" class="form-control" name="category" id="editCategory" />
+            </div>
+
+            <!-- Price -->
+            <div class="mb-3">
+              <label class="form-label">Price (Rupiah)</label>
+              <input type="number" class="form-control" name="price" id="editPrice" required />
+            </div>
+
+            <!-- Implementation Date -->
+            <div class="mb-3">
+              <label for="implementationDate" class="form-label">Implementation Date</label>
+              <input
+                type="date"
+                class="form-control"
+                name="implementation_date"
+                id="editImplementationDate"
+                required
+              />
+            </div>
+
+            <!-- Course Image -->
+            <div class="mb-3">
+              <label class="form-label">Replace Course Image (optional)</label>
+              <input type="file" class="form-control" name="course_image" accept="image/*" />
+              <!-- Menampilkan thumbnail gambar saat ini -->
+              <img id="currentCourseImage" src="" alt="Current Course Image" style="max-height: 100px; margin-top: 10px;" />
+            </div>
+
+            <!-- Course Content (Quill Editor + textarea hidden) -->
+            <div class="mb-3">
+              <label class="form-label">Course Content</label>
+              <!-- Quill container -->
+              <div id="editorEdit" style="height: 200px;">
+                <p>Enter course content here...</p>
+              </div>
+              <!-- Hidden textarea agar data bisa terkirim ke server -->
+              <textarea 
+                name="course_content" 
+                id="courseContentEditHidden" 
+                style="display:none;"
+              ></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <!-- Tombol Update Course ini akan menampilkan konfirmasi -->
+            <button type="submit" class="btn btn-primary">
+              Update Course
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL EDIT COURSE -->
+
+  <!-- Core JS Files -->
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.min.js"></script>
+  <script src="../assets/js/plugins/smooth-scrollbar.min.js"></script>
+  
+  <!-- Quill Editor JS -->
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = { damping: '0.5' }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+
+    // Inisialisasi Quill untuk Add
+    const quillAdd = new Quill('#editorAdd', {
+      theme: 'snow'
+    });
+
+    // Inisialisasi Quill untuk Edit
+    const quillEdit = new Quill('#editorEdit', {
+      theme: 'snow'
+    });
+
+    // Sebelum submit form Add, salin isi Quill ke textarea hidden
+    const addCourseForm = document.querySelector('#addCourseModal form');
+    addCourseForm.addEventListener('submit', function(e) {
+      const content = quillAdd.root.innerHTML; 
+      document.getElementById('courseContentHidden').value = content;
+    });
+
+    // *** Konfirmasi pop-up saat Update Course (setelah isi modal diedit) ***
+    const editCourseForm = document.getElementById('editCourseForm');
+    editCourseForm.addEventListener('submit', function(e) {
+      e.preventDefault(); // Cegah submit otomatis
+
+      // Salin isi Quill ke textarea hidden
+      const content = quillEdit.root.innerHTML; 
+      document.getElementById('courseContentEditHidden').value = content;
+
+      // Tampilkan pop-up konfirmasi
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "Perubahan akan disimpan.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, save changes!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Kalau user menekan "Yes", submit form secara manual
+          editCourseForm.submit();
+        }
+      });
+    });
+
+    // Fungsi untuk menampilkan data (View Course)
+    async function viewCourse(id) {
+      try {
+        const response = await fetch(`/director/course/${id}`);
+        const data = await response.json();
+
+        document.getElementById('viewCourseName').textContent = data.course_name || '-';
+        document.getElementById('viewLearningTopic').textContent = data.learning_topic || '-';
+        document.getElementById('viewCategory').textContent = data.category || '-';
+        document.getElementById('viewPrice').textContent = data.price ? data.price.toLocaleString('id-ID') : '0';
+        document.getElementById('viewImplementationDate').textContent = data.implementation_date 
+          ? new Date(data.implementation_date).toLocaleDateString('id-ID') 
+          : '-';
+        document.getElementById('viewCourseImage').src = data.course_image 
+          ? `/${data.course_image}`
+          : '/assets/img/default-course.png';
+        document.getElementById('viewCourseContent').innerHTML = data.course_content || '';
+
+        const viewModal = new bootstrap.Modal(document.getElementById('viewCourseModal'));
+        viewModal.show();
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching course data");
+      }
+    }
+
+    // Fungsi memanggil modal Edit (tanpa pop-up konfirmasi awal)
+    async function editCourse(courseId) {
+      try {
+        const response = await fetch(`/director/course/${courseId}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        // Isi form fields
+        document.getElementById('editCourseName').value = data.course_name || '';
+        document.getElementById('editLearningTopic').value = data.learning_topic || '';
+        document.getElementById('editCategory').value = data.category || '';
+        document.getElementById('editPrice').value = data.price || 0;
+        document.getElementById('editImplementationDate').value = data.implementation_date || '';
+
+        // Update current course image
+        document.getElementById('currentCourseImage').src = data.course_image 
+          ? `/${data.course_image}` 
+          : '/assets/img/default-course.png';
+
+        // Isi Quill editor
+        quillEdit.root.innerHTML = data.course_content || '';
+
+        // Update form action secara dinamis
+        const form = document.getElementById("editCourseForm");
+        form.action = `/director/course/${courseId}?_method=PUT`;
+
+        // Tampilkan modal Edit
+        const editModal = new bootstrap.Modal(document.getElementById('editCourseModal'));
+        editModal.show();
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching course data");
+      }
+    }
+
+    // Fungsi konfirmasi Delete
+    function confirmDelete(event, courseId) {
+      event.preventDefault(); // cegah form submit langsung
+      const form = document.getElementById(`deleteForm_${courseId}`);
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "You will not be able to recover this imaginary file!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Jika user menekan "Yes", submit form
+          form.submit();
+        }
+      });
+    }
+
+    // Skrip pencarian (opsional)
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('navbarSearchInput');
+      if (!searchInput) return; // antisipasi jika ID input search tidak ditemukan
+
+      const table = document.getElementById('courseTable');
+      const tbody = table.getElementsByTagName('tbody')[0];
+      const rows = tbody.getElementsByTagName('tr');
+
+      searchInput.addEventListener('input', function() {
+        const filter = searchInput.value.toLowerCase();
+        for (let i = 0; i < rows.length; i++) {
+          const cells = rows[i].getElementsByTagName('td');
+          let match = false;
+
+          // Loop melalui semua sel dalam baris
+          for (let j = 0; j < cells.length - 1; j++) { // Mengabaikan kolom Actions
+            const cellText = cells[j].textContent.toLowerCase();
+            if (cellText.includes(filter)) {
+              match = true;
+              break;
+            }
+          }
+          // Tampilkan atau sembunyikan baris
+          if (match || filter === "") {
+            rows[i].style.display = "";
+          } else {
+            rows[i].style.display = "none";
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- Github buttons -->
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+  <!-- Control Center for Soft Dashboard -->
+  <script src="../assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+
+</html>

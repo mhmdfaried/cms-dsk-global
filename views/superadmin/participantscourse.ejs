@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+
+  <!-- CSS & Icons -->
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <link id="pagestyle" href="../assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <!-- Sidebar -->
+  <%- include('components/sidebar') %>
+  <!-- End Sidebar -->
+
+  <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg">
+
+    <!-- Navbar -->
+    <%- include('components/navbar') %>
+    <!-- End Navbar -->
+
+    <%
+    function convertPhoneNumber(phone) {
+      // logika server side, sdh ada
+      return phone; // dummy
+    }
+    %>
+
+    <div class="container-fluid py-4">
+
+      <!-- Tombol Add Participant -->
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
+          <i class="fa fa-plus me-1"></i> Add New Participant
+        </button>
+      </div>
+
+      <!-- Row utama untuk tabel -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card mb-4">
+            <div class="card-header pb-0">
+              <h6>Participants Course Table</h6>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+              <div class="table-responsive p-0">
+                <table id="participantscourseTable" class="table align-items-center mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">No</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Name</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Email</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Phone</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Company/Institution</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Course</th>
+                      <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (participants && participants.length > 0) { %>
+                      <% participants.forEach((participant, index) => { %>
+                        <tr>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= index + 1 %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= participant.name %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= participant.email %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= participant.phone %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= participant.company_institution || '-' %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= participant.status %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= participant.course_name %>
+                            </p>
+                          </td>
+                          <td class="align-middle text-center">
+                            <!-- WhatsApp Button -->
+                            <a 
+                              href="https://wa.me/<%= participant.converted_phone %>?text=<%= encodeURIComponent('Halo bapak ibu') %>" 
+                              target="_blank"
+                              class="btn btn-link text-success text-xs me-2"
+                              title="WhatsApp"
+                            >
+                              <i class="fab fa-whatsapp text-lg"></i>
+                            </a>
+                          
+                            <!-- View Button -->
+                            <button 
+                              onclick="viewParticipant('<%= participant.id %>')"
+                              class="btn btn-link text-info text-xs me-2" 
+                              title="View"
+                            >
+                              <i class="fas fa-eye text-lg"></i>
+                            </button>
+                          
+                            <!-- Edit Button -->
+                            <button 
+                              onclick="editParticipant('<%= participant.id %>')"
+                              class="btn btn-link text-warning text-xs me-2"
+                              title="Edit"
+                            >
+                              <i class="fas fa-pencil-alt text-lg"></i>
+                            </button>
+                          
+                            <!-- Delete Form -->
+                            <form 
+                            id="deleteForm_<%= participant.id %>"
+                              action="/superadmin/participantscourse/<%= participant.id %>?_method=DELETE" 
+                              method="POST" 
+                              class="d-inline"
+                            >
+                              <button 
+                                type="button"
+                                onclick="confirmDelete(event, '<%= participant.id %>')"
+                                class="btn btn-link text-danger text-xs me-2"
+                                title="Delete"
+                              >
+                                <i class="fas fa-trash text-lg"></i>
+                              </button>
+                            </form>
+                          </td>
+                        </tr>
+                      <% }) %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="8" class="text-center">No participants found.</td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End Row -->
+
+
+    </div> <!-- container-fluid py-4 -->
+  </main>
+  
+  <!-- Modal Add Participant -->
+  <div class="modal fade" id="addParticipantModal" tabindex="-1" aria-labelledby="addParticipantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form action="/superadmin/participantscourse" method="POST">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addParticipantModalLabel">Add New Participant</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            
+            <!-- Name -->
+            <div class="mb-3">
+              <label for="participantName" class="form-label">Name</label>
+              <input type="text" class="form-control" id="participantName" name="name" required />
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="participantEmail" class="form-label">Email</label>
+              <input type="email" class="form-control" id="participantEmail" name="email" required />
+            </div>
+
+            <!-- Phone -->
+            <div class="mb-3">
+              <label for="participantPhone" class="form-label">Phone</label>
+              <input type="text" class="form-control" id="participantPhone" name="phone" required />
+            </div>
+
+            <!-- Company/Institution -->
+            <div class="mb-3">
+              <label for="participantCompany" class="form-label">Company/Institution</label>
+              <input type="text" class="form-control" id="participantCompany" name="company_institution" />
+            </div>
+
+            <!-- Status -->
+            <div class="mb-3">
+              <label for="participantStatus" class="form-label">Status</label>
+              <select class="form-select" id="participantStatus" name="status" required>
+                <option value="Pending">Pending</option>
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <!-- Course -->
+            <div class="mb-3">
+              <label for="participantCourse" class="form-label">Course</label>
+              <select class="form-select" id="participantCourse" name="course_id" required>
+                <option value="" disabled selected>Select a course</option>
+                <% courses.forEach(course => { %>
+                  <option value="<%= course.id %>"><%= course.course_name %></option>
+                <% }) %>
+              </select>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Save Participant
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal Add Participant -->
+
+  <!-- MODAL VIEW PARTICIPANT -->
+  <div class="modal fade" id="viewParticipantModal" tabindex="-1" aria-labelledby="viewParticipantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg"> 
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewParticipantModalLabel">View Participant</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h5>Name: <span id="viewParticipantName"></span></h5>
+          <p><strong>Email:</strong> <span id="viewParticipantEmail"></span></p>
+          <p><strong>Phone:</strong> <span id="viewParticipantPhone"></span></p>
+          <p><strong>Company/Institution:</strong> <span id="viewParticipantCompany"></span></p>
+          <p><strong>Status:</strong> <span id="viewParticipantStatus"></span></p>
+          <p><strong>Course:</strong> <span id="viewParticipantCourse"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL VIEW PARTICIPANT -->
+
+  <!-- MODAL EDIT PARTICIPANT -->
+  <div class="modal fade" id="editParticipantModal" tabindex="-1" aria-labelledby="editParticipantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form action="/superadmin/participantscourse/1?_method=PUT" method="POST" id="editParticipantForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editParticipantModalLabel">Edit Participant</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="_method" value="PUT" />
+
+            <!-- Name -->
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" name="name" id="editParticipantName" required />
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" name="email" id="editParticipantEmail" required />
+            </div>
+
+            <!-- Phone -->
+            <div class="mb-3">
+              <label class="form-label">Phone</label>
+              <input type="text" class="form-control" name="phone" id="editParticipantPhone" required />
+            </div>
+
+            <!-- Company/Institution -->
+            <div class="mb-3">
+              <label class="form-label">Company/Institution</label>
+              <input type="text" class="form-control" name="company_institution" id="editParticipantCompany" />
+            </div>
+
+            <!-- Status -->
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="editParticipantStatus" name="status" required>
+                <option value="Pending">Pending</option>
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <!-- Course -->
+            <div class="mb-3">
+              <label class="form-label">Course</label>
+              <select class="form-select" id="editParticipantCourse" name="course_id" required>
+                <option value="" disabled>Select a course</option>
+                <% courses.forEach(course => { %>
+                  <option value="<%= course.id %>"><%= course.course_name %></option>
+                <% }) %>
+              </select>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <!-- SweetAlert2 confirm update -->
+            <button type="submit" class="btn btn-primary">
+              Update Participant
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL EDIT PARTICIPANT -->
+
+  <!-- Core JS Files -->
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.min.js"></script>
+  <script src="../assets/js/plugins/smooth-scrollbar.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    // Fungsi untuk View
+    async function viewParticipant(id) {
+      try {
+        const response = await fetch(`/superadmin/participantscourse/${id}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        document.getElementById('viewParticipantName').textContent = data.name || '-';
+        document.getElementById('viewParticipantEmail').textContent = data.email || '-';
+        document.getElementById('viewParticipantPhone').textContent = data.phone || '-';
+        document.getElementById('viewParticipantCompany').textContent = data.company_institution || '-';
+        document.getElementById('viewParticipantStatus').textContent = data.status || '-';
+        document.getElementById('viewParticipantCourse').textContent = data.course_name || '-';
+
+        const viewModal = new bootstrap.Modal(document.getElementById('viewParticipantModal'));
+        viewModal.show();
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching participant data");
+      }
+    }
+
+    // Fungsi untuk Edit
+    async function editParticipant(participantId) {
+      try {
+        const response = await fetch(`/superadmin/participantscourse/${participantId}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        document.getElementById('editParticipantName').value = data.name || '';
+        document.getElementById('editParticipantEmail').value = data.email || '';
+        document.getElementById('editParticipantPhone').value = data.phone || '';
+        document.getElementById('editParticipantCompany').value = data.company_institution || '';
+        document.getElementById('editParticipantStatus').value = data.status || 'Pending';
+        document.getElementById('editParticipantCourse').value = data.course_id || '';
+
+        const form = document.getElementById("editParticipantForm");
+        form.action = `/superadmin/participantscourse/${participantId}?_method=PUT`;
+
+        const editModal = new bootstrap.Modal(document.getElementById('editParticipantModal'));
+        editModal.show();
+      } catch (err) {
+        console.error("Edit Participant Error:", err);
+        alert(`Error fetching participant data: ${err.message}`);
+      }
+    }
+
+    // Konfirmasi update
+    const editParticipantForm = document.getElementById('editParticipantForm');
+    editParticipantForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "Participant data will be updated.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, update!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          editParticipantForm.submit();
+        }
+      });
+    });
+
+    // Konfirmasi delete
+    function confirmDelete(event, participantId) {
+      event.preventDefault();
+      const form = document.getElementById(`deleteForm_${participantId}`);
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "This participant will be deleted.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    }
+
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = { damping: '0.5' }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+
+    // Pencarian
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('navbarSearchInput');
+      const table = document.getElementById('participantscourseTable');
+      const tbody = table.getElementsByTagName('tbody')[0];
+      const rows = tbody.getElementsByTagName('tr');
+
+      searchInput.addEventListener('input', function() {
+        const filter = searchInput.value.toLowerCase();
+        for (let i = 0; i < rows.length; i++) {
+          const cells = rows[i].getElementsByTagName('td');
+          let match = false;
+          for (let j = 0; j < cells.length - 1; j++) {
+            const cellText = cells[j].textContent.toLowerCase();
+            if (cellText.includes(filter)) {
+              match = true;
+              break;
+            }
+          }
+          if (match || filter === "") {
+            rows[i].style.display = "";
+          } else {
+            rows[i].style.display = "none";
+          }
+        }
+      });
+    });
+
+  </script>
+  <!-- Github buttons -->
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+  <script src="../assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+
+</html>

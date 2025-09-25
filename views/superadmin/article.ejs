@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+  <title>
+    <%= title %>
+  </title>
+  <!-- Fonts and icons -->
+  <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <!-- CSS Files -->
+  <link id="pagestyle" href="../assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <!-- Sidebar -->
+  <%- include('components/sidebar') %>
+  <!-- End Sidebar -->
+
+  <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg">
+
+    <!-- Navbar -->
+    <%- include('components/navbar') %>
+    <!-- End Navbar -->
+
+    <div class="container-fluid py-4">
+      
+      <!-- Tombol Add Article (akan membuka modal) -->
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addArticleModal">
+          <i class="fa fa-plus me-1"></i> Add New Article
+        </button>
+      </div>
+      
+      <!-- Row utama untuk tabel -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card mb-4">
+            <div class="card-header pb-0">
+              <h6>Article Table</h6>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+              <div class="table-responsive p-0">
+                <table id="articleTable" class="table align-items-center mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">No</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Title</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Author</th>
+                      <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Created At</th>
+                      <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Perulangan data articles -->
+                    <% if (articles && articles.length > 0) { %>
+                      <% articles.forEach((article, index) => { %>
+                        <tr>
+                          <!-- No -->
+                          <td>
+                            <div class="px-2 py-1">
+                              <%= index + 1 %>
+                            </div>
+                          </td>
+                          
+                          <!-- Title -->
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= article.title %>
+                            </p>
+                          </td>
+                          
+                          <!-- Author -->
+                          <td>
+                            <p class="text-xs text-secondary mb-0">
+                              <%= article.author %>
+                            </p>
+                          </td>
+                          
+                          <!-- Created At -->
+                          <td class="align-middle text-center">
+                            <span class="text-secondary text-xs font-weight-bold">
+                              <%= article.created_at 
+                                    ? new Date(article.created_at).toLocaleString() 
+                                    : '-' 
+                              %>
+                            </span>
+                          </td>
+                          
+                          <td class="align-middle text-center">
+                            <!-- View (ikon mata) -->
+                            <button 
+                              class="btn btn-link text-info text-xs me-2" 
+                              onclick="viewArticle('<%= article.id %>')"
+                              title="View">
+                              <i class="fas fa-eye"></i>
+                            </button>
+                            
+                            <!-- Edit (ikon pensil) -->
+                            <button 
+                              class="btn btn-link text-warning text-xs me-2"
+                              onclick="editArticle('<%= article.id %>')"
+                              title="Edit">
+                              <i class="fas fa-pencil-alt"></i>
+                            </button>
+                            
+                            <!-- Delete (ikon sampah) dengan SweetAlert2 -->
+                            <form 
+                              id="deleteForm_<%= article.id %>"
+                              action="/superadmin/article/<%= article.id %>?_method=DELETE" 
+                              method="POST"
+                              style="display: inline-block;">
+                              <button 
+                                type="submit" 
+                                class="btn btn-link text-danger text-xs me-2"
+                                onclick="confirmDelete(event, '<%= article.id %>')"
+                                title="Delete">
+                                <i class="fas fa-trash"></i>
+                              </button>
+                            </form>                                                
+                          </td>
+                        </tr>
+                      <% }) %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="5" class="text-center">
+                          No articles found.
+                        </td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End Row -->
+
+
+    </div> <!-- container-fluid py-4 -->
+  </main>
+  
+  <!-- Modal Add Article -->
+  <div class="modal fade" id="addArticleModal" tabindex="-1" aria-labelledby="addArticleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <!-- Ubah method="POST" jadi enctype="multipart/form-data" -->
+        <!-- action ke /superadmin/article (POST) -->
+        <form action="/superadmin/article" method="POST" enctype="multipart/form-data">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addArticleModalLabel">Add New Article</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            
+            <!-- Judul Artikel -->
+            <div class="mb-3">
+              <label for="title" class="form-label">Judul Artikel</label>
+              <input
+                type="text"
+                class="form-control"
+                id="title"
+                name="title"
+                required
+              />
+            </div>
+
+            <!-- Author -->
+            <div class="mb-3">
+              <label for="author" class="form-label">Author</label>
+              <input
+                type="text"
+                class="form-control"
+                id="author"
+                name="author"
+              />
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+              <label for="category" class="form-label">Category</label>
+              <input
+                type="text"
+                class="form-control"
+                id="category"
+                name="category"
+              />
+            </div>
+
+            <!-- Tags -->
+            <div class="mb-3">
+              <label for="tags" class="form-label">Tags (pisahkan dengan koma)</label>
+              <input
+                type="text"
+                class="form-control"
+                id="tags"
+                name="tags"
+              />
+            </div>
+
+            <!-- Article Image -->
+            <div class="mb-3">
+              <label for="articleImage" class="form-label">Article Image</label>
+              <input
+                type="file"
+                class="form-control"
+                id="articleImage"
+                name="articleImage"
+                accept="image/*"
+              />
+            </div>
+
+            <!-- Content (Quill Editor + textarea hidden) -->
+            <div class="mb-3">
+              <label for="content" class="form-label">Content</label>
+              <!-- Quill container -->
+              <div id="editorAdd" style="height: 150px;">
+                <p>Tulis konten di sini...</p>
+              </div>
+              <!-- Hidden textarea agar data bisa terkirim ke server -->
+              <textarea 
+                name="content" 
+                id="contentAddHidden" 
+                style="display:none;"
+              ></textarea>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Save Article
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal Add Article -->
+
+  <!-- MODAL VIEW ARTICLE -->
+  <div class="modal fade" id="viewArticleModal" tabindex="-1" aria-labelledby="viewArticleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl"> 
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewArticleModalLabel">View Article</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h5 id="articleTitle"></h5>
+          <p><strong>Author:</strong> <span id="articleAuthor"></span></p>
+          <p><strong>Category:</strong> <span id="articleCategory"></span></p>
+          <p><strong>Tags:</strong> <span id="articleTags"></span></p>
+          <!-- Pastikan src-nya di-set lewat JavaScript -->
+          <img 
+            id="articleImage" 
+            src="#" 
+            alt="Article Image" 
+            style="max-height: 200px; margin-bottom: 10px;"
+          />
+          <hr />
+          <div id="articleContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL VIEW ARTICLE -->
+
+  <!-- MODAL EDIT ARTICLE -->
+  <div class="modal fade" id="editArticleModal" tabindex="-1" aria-labelledby="editArticleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <!-- Perhatikan enctype harus multipart/form-data untuk upload file -->
+        <form action="/superadmin/article/1?_method=PUT" method="POST" enctype="multipart/form-data" id="editArticleForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editArticleModalLabel">Edit Article</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="_method" value="PUT" />
+
+            <!-- Judul Artikel -->
+            <div class="mb-3">
+              <label class="form-label">Judul Artikel</label>
+              <input type="text" class="form-control" name="title" id="editTitle" required />
+            </div>
+
+            <!-- Author -->
+            <div class="mb-3">
+              <label class="form-label">Author</label>
+              <input type="text" class="form-control" name="author" id="editAuthor" />
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+              <label class="form-label">Category</label>
+              <input type="text" class="form-control" name="category" id="editCategory" />
+            </div>
+
+            <!-- Tags -->
+            <div class="mb-3">
+              <label class="form-label">Tags (pisahkan dengan koma)</label>
+              <input type="text" class="form-control" name="tags" id="editTags" />
+            </div>
+
+            <!-- Article Image -->
+            <div class="mb-3">
+              <label class="form-label">Replace Article Image (opsional)</label>
+              <input type="file" class="form-control" name="articleImage" accept="image/*" />
+              <!-- Tampilkan thumbnail jika sudah ada gambar -->
+              <img id="currentImage" src="" alt="Current Article Image" style="max-height: 100px; margin-top: 10px;" />
+            </div>
+
+            <!-- Content (Quill Editor + textarea hidden) -->
+            <div class="mb-3">
+              <label class="form-label">Content</label>
+              <div id="editorEdit" style="height: 150px;">
+                <p>Tulis konten di sini...</p>
+              </div>
+              <textarea 
+                name="content" 
+                id="contentEditHidden" 
+                style="display:none;"
+              ></textarea>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <!-- Tombol Update dengan konfirmasi SweetAlert2 -->
+            <button type="submit" class="btn btn-primary">
+              Update Article
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL EDIT ARTICLE -->
+
+
+  <!-- Core JS Files -->
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.min.js"></script>
+  <script src="../assets/js/plugins/smooth-scrollbar.min.js"></script>
+  
+  <!-- Quill Editor JS -->
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = { damping: '0.5' }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+
+    // Quill untuk Add
+    const quillAdd = new Quill('#editorAdd', {
+      theme: 'snow'
+    });
+
+    // Quill untuk Edit
+    const quillEdit = new Quill('#editorEdit', {
+      theme: 'snow'
+    });
+
+    // Sebelum submit form Add, salin isi Quill ke textarea hidden
+    const addArticleForm = document.querySelector('#addArticleModal form');
+    addArticleForm.addEventListener('submit', function(e) {
+      const content = quillAdd.root.innerHTML; 
+      document.getElementById('contentAddHidden').value = content;
+    });
+
+    // Konfirmasi pop-up saat Update (Edit) Article
+    const editArticleForm = document.getElementById('editArticleForm');
+    editArticleForm.addEventListener('submit', function(e) {
+      e.preventDefault(); 
+      // Salin isi Quill
+      const content = quillEdit.root.innerHTML; 
+      document.getElementById('contentEditHidden').value = content;
+
+      // Tampilkan SweetAlert2
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "Perubahan akan disimpan.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, update it!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          editArticleForm.submit();
+        }
+      });
+    });
+
+    // Fungsi menampilkan data (View) Article
+    async function viewArticle(id) {
+      try {
+        const response = await fetch(`/superadmin/article/${id}`);
+        const data = await response.json();
+
+        document.getElementById('articleTitle').textContent = data.title || '-';
+        document.getElementById('articleAuthor').textContent = data.author || '-';
+        document.getElementById('articleCategory').textContent = data.category || '-';
+        document.getElementById('articleTags').textContent = data.tags || '-';
+        
+        document.getElementById('articleImage').src = data.image_path 
+          ? `/${data.image_path.replace(/^\/+/, '')}`
+          : '/uploads/articles/default.png';
+
+        document.getElementById('articleContent').innerHTML = data.content || '';
+
+        const viewModal = new bootstrap.Modal(document.getElementById('viewArticleModal'));
+        viewModal.show();
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching article data");
+      }
+    }
+
+    // Fungsi untuk Edit Article (buka modal, isi form)
+    async function editArticle(articleId) {
+      try {
+        const response = await fetch(`/superadmin/article/${articleId}`);
+        const data = await response.json();
+
+        // Isi field
+        document.getElementById('editTitle').value = data.title;
+        document.getElementById('editAuthor').value = data.author || '';
+        document.getElementById('editCategory').value = data.category || '';
+        document.getElementById('editTags').value = data.tags || '';
+        
+        // Tampilkan image saat ini
+        document.getElementById('currentImage').src = data.image_path 
+          ? `/${data.image_path.replace(/^\/+/, '')}` 
+          : '/uploads/articles/default.png';
+
+        // Isi Quill
+        quillEdit.root.innerHTML = data.content || '';
+
+        // Set action
+        const form = document.getElementById("editArticleForm");
+        form.action = `/superadmin/article/${articleId}?_method=PUT`;
+
+        // Tampilkan modal
+        const editModal = new bootstrap.Modal(document.getElementById('editArticleModal'));
+        editModal.show();
+
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching article data");
+      }
+    }
+
+    // Fungsi konfirmasi Delete
+    function confirmDelete(event, articleId) {
+      event.preventDefault();
+      const form = document.getElementById(`deleteForm_${articleId}`);
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this article!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    }
+
+     // Tambahkan skrip pencarian
+     document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('navbarSearchInput');
+        const table = document.getElementById('articleTable');
+        const tbody = table.getElementsByTagName('tbody')[0];
+        const rows = tbody.getElementsByTagName('tr');
+
+        if (searchInput) {
+          searchInput.addEventListener('input', function() {
+            const filter = searchInput.value.toLowerCase();
+
+            for (let i = 0; i < rows.length; i++) {
+              const cells = rows[i].getElementsByTagName('td');
+              let match = false;
+
+              // Loop melalui semua sel dalam baris
+              for (let j = 0; j < cells.length - 1; j++) { // Mengabaikan kolom Actions
+                const cellText = cells[j].textContent.toLowerCase();
+                if (cellText.includes(filter)) {
+                  match = true;
+                  break;
+                }
+              }
+
+              // Tampilkan atau sembunyikan baris
+              if (match || filter === "") {
+                rows[i].style.display = "";
+              } else {
+                rows[i].style.display = "none";
+              }
+            }
+          });
+        }
+      });
+      
+  </script>
+  <!-- Github buttons -->
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+  <!-- Control Center for Soft Dashboard -->
+  <script src="../assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %></title>
+
+  <!-- CSS & Icons -->
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <link id="pagestyle" href="../assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+
+  <!-- Sidebar -->
+  <%- include("components/sidebar") %>
+  <!-- End Sidebar -->
+
+  <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg">
+
+    <!-- Navbar -->
+    <%- include("components/navbar") %>
+    <!-- End Navbar -->
+
+    <div class="container-fluid py-4">
+
+      <!-- Tombol Add Ebook -->
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEbookModal">
+          <i class="fa fa-plus me-1"></i> Add New Ebook
+        </button>
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card mb-4">
+            <div class="card-header pb-0">
+              <h6>Ebook Table</h6>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+              <div class="table-responsive p-0">
+                <table id="ebookTable" class="table align-items-center mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">No</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Title</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Slug</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">File URL</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Created At</th>
+                      <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (ebooks && ebooks.length > 0) { %>
+                      <% ebooks.forEach((ebook, index) => { %>
+                        <tr>
+                          <td>
+                            <div class="px-2 py-1">
+                              <%= index + 1 %>
+                            </div>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= ebook.title %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs text-secondary mb-0">
+                              <%= ebook.slug %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs text-secondary mb-0">
+                              <%= ebook.file_url ? ebook.file_url.substring(0,50) : '' %>...
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs text-secondary mb-0">
+                              <%= ebook.created_at ? ebook.created_at.toLocaleString() : '' %>
+                            </p>
+                          </td>
+                          <td class="align-middle text-center">
+                            <!-- View button -->
+                            <button 
+                              class="btn btn-link text-info text-xs me-2"
+                              onclick="viewEbook('<%= ebook.id %>')"
+                              title="View"
+                            >
+                              <i class="fas fa-eye"></i>
+                            </button>
+
+                            <!-- Edit button -->
+                            <button 
+                              class="btn btn-link text-warning text-xs me-2"
+                              onclick="editEbook('<%= ebook.id %>')"
+                              title="Edit"
+                            >
+                              <i class="fas fa-pencil-alt"></i>
+                            </button>
+
+                            <!-- Delete (form) -->
+                            <form 
+                              id="deleteForm_<%= ebook.id %>"
+                              action="/author/ebook/<%= ebook.id %>?_method=DELETE"
+                              method="POST"
+                              style="display: inline-block;"
+                            >
+                              <button 
+                                type="submit"
+                                class="btn btn-link text-danger text-xs"
+                                onclick="confirmDelete(event, '<%= ebook.id %>')"
+                                title="Delete"
+                              >
+                                <i class="fas fa-trash"></i>
+                              </button>
+                            </form>
+                          </td>
+                        </tr>
+                      <% }) %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="6" class="text-center">No ebooks found.</td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End Row -->
+
+    </div> <!-- container-fluid py-4 -->
+  </main>
+
+  <!-- Modal Add Ebook -->
+  <div class="modal fade" id="addEbookModal" tabindex="-1" aria-labelledby="addEbookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form action="/author/ebook" method="POST">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addEbookModalLabel">Add New Ebook</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            
+            <!-- Title -->
+            <div class="mb-3">
+              <label for="title" class="form-label">Ebook Title</label>
+              <input type="text" class="form-control" id="title" name="title" required />
+            </div>
+
+            <!-- Slug -->
+            <div class="mb-3">
+              <label for="slug" class="form-label">Slug (URL Friendly)</label>
+              <input type="text" class="form-control" id="slug" name="slug" required />
+            </div>
+
+            <!-- File URL -->
+            <div class="mb-3">
+              <label for="fileUrl" class="form-label">File URL</label>
+              <input type="url" class="form-control" id="fileUrl" name="file_url" placeholder="https://example.com/ebook.pdf" />
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">Save Ebook</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal Add Ebook -->
+
+  <!-- MODAL VIEW EBOOK -->
+  <div class="modal fade" id="viewEbookModal" tabindex="-1" aria-labelledby="viewEbookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg"> 
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewEbookModalLabel">View Ebook</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h5>Title: <span id="viewTitle"></span></h5>
+          <p><strong>Slug:</strong> <span id="viewSlug"></span></p>
+          <p><strong>File URL:</strong> <span id="viewFileUrl"></span></p>
+          <p><strong>Created At:</strong> <span id="viewCreatedAt"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL VIEW EBOOK -->
+
+  <!-- MODAL EDIT EBOOK -->
+  <div class="modal fade" id="editEbookModal" tabindex="-1" aria-labelledby="editEbookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form action="/author/ebook/1?_method=PUT" method="POST" id="editEbookForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editEbookModalLabel">Edit Ebook</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- hidden input for method override -->
+            <input type="hidden" name="_method" value="PUT" />
+
+            <!-- Title -->
+            <div class="mb-3">
+              <label class="form-label">Title</label>
+              <input type="text" class="form-control" name="title" id="editTitle" required />
+            </div>
+
+            <!-- Slug -->
+            <div class="mb-3">
+              <label class="form-label">Slug (URL Friendly)</label>
+              <input type="text" class="form-control" name="slug" id="editSlug" required />
+            </div>
+
+            <!-- File URL -->
+            <div class="mb-3">
+              <label class="form-label">File URL</label>
+              <input type="url" class="form-control" name="file_url" id="editFileUrl" placeholder="https://example.com/ebook.pdf" />
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <!-- Konfirmasi pop-up edit -->
+            <button type="submit" class="btn btn-primary">Update Ebook</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- END MODAL EDIT EBOOK -->
+
+  <!-- Core JS -->
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.min.js"></script>
+  <script src="../assets/js/plugins/smooth-scrollbar.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = { damping: '0.5' }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+
+    // View Ebook
+    async function viewEbook(id) {
+      try {
+        const response = await fetch(`/author/ebook/${id}`);
+        const data = await response.json();
+
+        document.getElementById('viewTitle').textContent = data.title || '-';
+        document.getElementById('viewSlug').textContent = data.slug || '-';
+        document.getElementById('viewFileUrl').textContent = data.file_url || '-';
+        document.getElementById('viewCreatedAt').textContent = data.created_at ? new Date(data.created_at).toLocaleString() : '-';
+
+        const viewModal = new bootstrap.Modal(document.getElementById('viewEbookModal'));
+        viewModal.show();
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching ebook data");
+      }
+    }
+
+    // Edit Ebook
+    async function editEbook(id) {
+      try {
+        const response = await fetch(`/author/ebook/${id}`);
+        const data = await response.json();
+
+        // Isi field
+        document.getElementById('editTitle').value = data.title || '';
+        document.getElementById('editSlug').value = data.slug || '';
+        document.getElementById('editFileUrl').value = data.file_url || '';
+
+        // Ubah action form
+        const form = document.getElementById("editEbookForm");
+        form.action = `/author/ebook/${id}?_method=PUT`;
+
+        // Tampilkan modal
+        const editModal = new bootstrap.Modal(document.getElementById('editEbookModal'));
+        editModal.show();
+      } catch (err) {
+        console.error(err);
+        alert("Error fetching ebook data");
+      }
+    }
+
+    // Konfirmasi Edit (pada saat submit)
+    const editEbookForm = document.getElementById('editEbookForm');
+    editEbookForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "This ebook data will be updated.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, update!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          editEbookForm.submit();
+        }
+      });
+    });
+
+    // Konfirmasi Delete
+    function confirmDelete(event, ebookId) {
+      event.preventDefault();
+      const form = document.getElementById(`deleteForm_${ebookId}`);
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this ebook!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    }
+
+    // Pencarian (opsional, jika Anda punya navbarSearchInput)
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('navbarSearchInput');
+      if (!searchInput) return; // Jika input search tidak ada, lewati
+      
+      const table = document.getElementById('ebookTable');
+      const tbody = table.getElementsByTagName('tbody')[0];
+      const rows = tbody.getElementsByTagName('tr');
+
+      searchInput.addEventListener('input', function() {
+        const filter = searchInput.value.toLowerCase();
+
+        for (let i = 0; i < rows.length; i++) {
+          const cells = rows[i].getElementsByTagName('td');
+          let match = false;
+
+          // Loop melalui semua sel dalam baris
+          for (let j = 0; j < cells.length - 1; j++) { 
+            const cellText = cells[j].textContent.toLowerCase();
+            if (cellText.includes(filter)) {
+              match = true;
+              break;
+            }
+          }
+
+          // Tampilkan atau sembunyikan baris
+          if (match || filter === "") {
+            rows[i].style.display = "";
+          } else {
+            rows[i].style.display = "none";
+          }
+        }
+      });
+    });
+  </script>
+  <script src="../assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+</html>

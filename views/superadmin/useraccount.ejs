@@ -1,0 +1,584 @@
+<!-- views/superadmin/useraccount.ejs -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <title><%= title %></title>
+  <!-- Fonts and icons -->
+  <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700,800" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/soft-ui-dashboard/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <!-- CSS Files -->
+  <link id="pagestyle" href="../assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+
+  <style>
+    .profile-img {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <%- include('components/sidebar', { page: page }) %>
+
+  <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg ">
+
+    <!-- Navbar -->
+    <%- include('components/navbar') %>
+    <!-- End Navbar -->
+
+    <div class="container-fluid py-4">
+
+      <!-- Tombol Add User -->
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+          <i class="fa fa-user-plus me-1"></i> Tambah Pengguna
+        </button>
+      </div>
+
+      <!-- Row utama untuk tabel -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card mb-4">
+            <div class="card-header pb-0">
+              <h6>User Table</h6>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+              <div class="table-responsive p-0">
+                <table id="useraccountTable" class="table align-items-center mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">No</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Foto</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Nama</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Email</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Role</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
+                      <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (users && users.length > 0) { %>
+                      <% users.forEach((user, index) => { %>
+                        <tr>
+                          <td>
+                            <div class="px-2 py-1">
+                              <%= index + 1 %>
+                            </div>
+                          </td>
+                          <td>
+                            <img src="<%= user.profile_image %>" alt="Profile Image" class="profile-img">
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= user.fullname %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= user.email %>
+                            </p>
+                          </td>
+                          <td>
+                            <p class="text-xs font-weight-bold mb-0">
+                              <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>
+                            </p>
+                          </td>
+                          <td>
+                            <% if (user.status === 'online') { %>
+                              <span class="badge bg-success">Online</span>
+                            <% } else { %>
+                              <span class="badge bg-secondary">Offline</span>
+                            <% } %>
+                          </td>
+                          <td>
+                            <!-- Tombol View -->
+                            <button 
+                              class="btn btn-link text-info text-xs me-2" 
+                              onclick="viewUser('<%= user.id %>')"
+                              title="View">
+                              <i class="fas fa-eye"></i> View
+                            </button>
+
+                            <!-- Tombol Edit -->
+                            <button 
+                              class="btn btn-link text-warning text-xs me-2"
+                              onclick="confirmEditUser('<%= user.id %>')"
+                              title="Edit">
+                              <i class="fas fa-pencil-alt"></i> Edit
+                            </button>
+
+                            <!-- Tombol Delete -->
+                            <form 
+                              id="deleteForm_<%= user.id %>"
+                              action="/superadmin/useraccount/<%= user.id %>?_method=DELETE" 
+                              method="POST"
+                              style="display: inline-block;"
+                            >
+                              <button 
+                                type="submit" 
+                                class="btn btn-link text-danger text-xs me-2"
+                                onclick="confirmDelete(event, '<%= user.id %>')"
+                                title="Delete"
+                              >
+                                <i class="fas fa-trash"></i> Delete
+                              </button>
+                            </form>
+                          </td>
+                        </tr>
+
+                        <!-- Modal View User -->
+                        <div class="modal fade" id="viewUserModal<%= user.id %>" tabindex="-1" aria-labelledby="viewUserModalLabel<%= user.id %>" aria-hidden="true">
+                          <div class="modal-dialog">
+                            <div class="modal-content">
+                              <div class="modal-header">
+                                <h5 class="modal-title" id="viewUserModalLabel<%= user.id %>">Detail Pengguna</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                              </div>
+                              <div class="modal-body">
+                                <div class="text-center mb-3">
+                                  <img src="<%= user.profile_image %>" alt="Profile Image" class="profile-img">
+                                </div>
+                                <p><strong>Nama:</strong> <%= user.fullname %></p>
+                                <p><strong>Email:</strong> <%= user.email %></p>
+                                <p><strong>Role:</strong> <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %></p>
+                                <p><strong>Status:</strong> 
+                                  <% if (user.status === 'online') { %>
+                                    <span class="badge bg-success">Online</span>
+                                  <% } else { %>
+                                    <span class="badge bg-secondary">Offline</span>
+                                  <% } %>
+                                </p>
+                                <p><strong>Dibuat Pada:</strong> <%= new Date(user.created_at).toLocaleString('id-ID') %></p>
+                              </div>
+                              <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- End Modal View User -->
+                      <% }) %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="7" class="text-center">Tidak ada pengguna ditemukan.</td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End Row -->
+
+    </div> <!-- container-fluid py-4 -->
+  </main>
+
+  <!-- Tambah Pengguna Modal -->
+  <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form action="/superadmin/useraccount/add" method="POST" enctype="multipart/form-data">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addUserModalLabel">Tambah Pengguna</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+
+            <!-- Nama Lengkap -->
+            <div class="mb-3">
+              <label for="fullname" class="form-label">Nama Lengkap</label>
+              <input
+                type="text"
+                class="form-control"
+                id="fullname"
+                name="fullname"
+                required
+              />
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                required
+              />
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                required
+              />
+              <small class="form-text text-muted">Minimal 6 karakter.</small>
+            </div>
+
+            <!-- Role -->
+            <div class="mb-3">
+              <label for="role" class="form-label">Role</label>
+              <select class="form-select" id="role" name="role" required>
+                <option value="" disabled>Pilih Role</option>
+                <option value="superadmin">Superadmin</option>
+                <option value="director">Director</option>
+                <option value="administration">Administration</option>
+                <option value="marketing">Marketing</option>
+                <option value="author">Author</option>
+                <!-- Tambahkan role lain jika diperlukan -->
+              </select>
+            </div>
+
+            <!-- Gambar Profil -->
+            <div class="mb-3">
+              <label for="profile_image" class="form-label">Gambar Profil</label>
+              <input
+                type="file"
+                class="form-control"
+                id="profile_image"
+                name="profile_image"
+                accept="image/*"
+              />
+              <small class="form-text text-muted">Biarkan kosong untuk menggunakan gambar default.</small>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-user-plus"></i> Tambah
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal Add User -->
+
+  <!-- Edit Pengguna Modal -->
+  <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <!-- Perhatikan: form action akan diubah secara dinamis dalam script editUser() -->
+        <form method="POST" enctype="multipart/form-data" id="editUserForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editUserModalLabel">Edit Pengguna</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+
+            <!-- Nama Lengkap -->
+            <div class="mb-3">
+              <label for="editFullname" class="form-label">Nama Lengkap</label>
+              <input
+                type="text"
+                class="form-control"
+                id="editFullname"
+                name="fullname"
+                required
+              />
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="editEmail" class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                id="editEmail"
+                name="email"
+                required
+              />
+            </div>
+
+            <!-- Password (opsional) -->
+            <div class="mb-3">
+              <label for="editPassword" class="form-label">Password (Biarkan kosong jika tidak diubah)</label>
+              <input
+                type="password"
+                class="form-control"
+                id="editPassword"
+                name="password"
+              />
+              <small class="form-text text-muted">Minimal 6 karakter.</small>
+            </div>
+
+            <!-- Role -->
+            <div class="mb-3">
+              <label for="editRole" class="form-label">Role</label>
+              <select class="form-select" id="editRole" name="role" required>
+                <option value="" disabled>Pilih Role</option>
+                <option value="superadmin">Superadmin</option>
+                <option value="director">Director</option>
+                <option value="administration">Administration</option>
+                <option value="marketing">Marketing</option>
+                <option value="author">Author</option>
+                <!-- Tambahkan role lain jika diperlukan -->
+              </select>
+            </div>
+
+            <!-- Status -->
+            <div class="mb-3">
+              <label for="editStatus" class="form-label">Status</label>
+              <select class="form-select" id="editStatus" name="status" required>
+                <option value="online">Online</option>
+                <option value="offline">Offline</option>
+              </select>
+            </div>
+
+            <!-- Gambar Profil Saat Ini -->
+            <div class="mb-3">
+              <label class="form-label">Gambar Profil Saat Ini</label>
+              <div>
+                <img id="currentUserImage" src="" alt="Current User Image" style="max-height: 100px;" />
+              </div>
+            </div>
+
+            <!-- Ganti Gambar Profil -->
+            <div class="mb-3">
+              <label for="editProfileImage" class="form-label">Ganti Gambar Profil (optional)</label>
+              <input
+                type="file"
+                class="form-control"
+                id="editProfileImage"
+                name="profile_image"
+                accept="image/*"
+              />
+              <small class="form-text text-muted">Biarkan kosong untuk mempertahankan gambar saat ini.</small>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <!-- Tombol Update, pakai SweetAlert2 setelah isi form -->
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Update
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- End Modal Edit User -->
+
+  <!-- Bootstrap JS dan Dependencies -->
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.min.js"></script>
+  <script src="../assets/js/plugins/smooth-scrollbar.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = { damping: '0.5' }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+
+    // === KONFIRMASI DELETE (SweetAlert) ===
+    function confirmDelete(event, userId) {
+      event.preventDefault();
+      const form = document.getElementById(`deleteForm_${userId}`);
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "Pengguna akan terhapus secara permanen.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    }
+
+    // === KONFIRMASI EDIT => Baru buka modal (tanpa konfirmasi) atau butuh konfirmasi dulu? ===
+    //   - Di contoh ini, kita memunculkan konfirmasi Sebelum modal dibuka. 
+    //   - Bila user setuju, baru panggil editUser. 
+    function confirmEditUser(userId) {
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "Anda akan membuka form edit data pengguna.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, edit user',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          editUser(userId);
+        }
+      });
+    }
+
+    // === MENAMPILKAN DATA DALAM MODAL (EDIT) ===
+    async function editUser(id) {
+      try {
+        const response = await fetch(`/superadmin/useraccount/${id}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        // Populasi data ke form edit
+        document.getElementById('editFullname').value = data.fullname || '';
+        document.getElementById('editEmail').value = data.email || '';
+        document.getElementById('editRole').value = data.role || '';
+        document.getElementById('editStatus').value = data.status || 'offline';
+        document.getElementById('currentUserImage').src = data.profile_image 
+          ? data.profile_image 
+          : '/uploads/users/default.png';
+
+        // Update form action
+        const editForm = document.getElementById('editUserForm');
+        editForm.action = `/superadmin/useraccount/edit/${id}?_method=PUT`;
+
+        // Tampilkan modal
+        const editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
+        editModal.show();
+      } catch (err) {
+        console.error(err);
+        Swal.fire('Error', 'Error fetching user data', 'error');
+      }
+    }
+
+    // === KONFIRMASI SAAT UPDATE (SETELAH editUserModal, user menekan "Update") ===
+    const editUserForm = document.getElementById('editUserForm');
+    editUserForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      Swal.fire({
+        title: 'Save changes?',
+        text: "Perubahan data pengguna akan disimpan.",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, update it!',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          editUserForm.submit();
+        }
+      });
+    });
+
+    // === VIEW USER ===
+    async function viewUser(id) {
+      try {
+        const response = await fetch(`/superadmin/useraccount/${id}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        // Populasi data ke modal (konten bawaan di #viewUserModal<id>)
+        document.getElementById('viewUserModalLabel' + id).textContent = `Detail Pengguna - ${data.fullname}`;
+
+        // Ganti innerHTML body-nya
+        document.querySelector(`#viewUserModal${id} .modal-body`).innerHTML = `
+          <div class="text-center mb-3">
+            <img src="${data.profile_image}" alt="Profile Image" class="profile-img">
+          </div>
+          <p><strong>Nama:</strong> ${data.fullname}</p>
+          <p><strong>Email:</strong> ${data.email}</p>
+          <p><strong>Role:</strong> ${data.role.charAt(0).toUpperCase() + data.role.slice(1)}</p>
+          <p><strong>Status:</strong> 
+            ${data.status === 'online' 
+              ? '<span class="badge bg-success">Online</span>'
+              : '<span class="badge bg-secondary">Offline</span>'}
+          </p>
+          <p><strong>Dibuat Pada:</strong> ${
+            new Date(data.created_at).toLocaleString('id-ID')
+          }</p>
+        `;
+
+        const viewModal = new bootstrap.Modal(document.getElementById(`viewUserModal${id}`));
+        viewModal.show();
+      } catch (err) {
+        console.error(err);
+        Swal.fire('Error', 'Error fetching user data', 'error');
+      }
+    }
+
+    // === PENCARIAN TABEL ===
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('navbarSearchInput');
+      const table = document.getElementById('useraccountTable');
+      const tbody = table.getElementsByTagName('tbody')[0];
+      const rows = tbody.getElementsByTagName('tr');
+
+      if (!searchInput) return; // jika navbarSearchInput tidak ada
+
+      searchInput.addEventListener('input', function() {
+        const filter = searchInput.value.toLowerCase();
+
+        for (let i = 0; i < rows.length; i++) {
+          const cells = rows[i].getElementsByTagName('td');
+          let match = false;
+
+          // Loop semua sel kecuali kolom actions
+          for (let j = 0; j < cells.length - 1; j++) {
+            const cellText = cells[j].textContent.toLowerCase();
+            if (cellText.includes(filter)) {
+              match = true;
+              break;
+            }
+          }
+
+          // Tampilkan atau sembunyikan baris
+          if (match || filter === "") {
+            rows[i].style.display = "";
+          } else {
+            rows[i].style.display = "none";
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- Github buttons -->
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+  <!-- Control Center for Soft Dashboard -->
+  <script src="../assets/js/soft-ui-dashboard.min.js?v=1.1.0"></script>
+</body>
+
+</html>
